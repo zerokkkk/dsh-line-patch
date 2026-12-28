@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "行号式 apply_patch",
+    "description": "用省 token 的行号补丁工具替换内置的上下文匹配 apply_patch：hunk 以原始行号定位（@@ start,end），支持多文件创建、更新、插入、范围替换/删除与 Delete File，写入前一次性整体校验。行号必须来自最近的 read；首次写入失败后不回滚。仅 UTF-8、仅本地执行主机、不支持 Move to、无沙箱升级字段。",
+    "detail": "docs/DETAIL.md"
+  }
+}

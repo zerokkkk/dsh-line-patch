@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Line-based apply patch",
+    "description": "Replaces the built-in context-matching apply_patch with a token-efficient line-number patch tool: hunks address original lines (@@ start,end), supporting multi-file create, update, insert, range replace/delete, and Delete File, all validated in one pass before any write. Line numbers must come from a recent read; there is no rollback after the first write failure. UTF-8 only, local execution host only, no Move to, no sandbox escalation fields.",
+    "detail": "docs/DETAIL.md"
+  }
+}
