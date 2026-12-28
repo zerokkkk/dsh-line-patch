@@ -5,7 +5,12 @@
 #   1. the tool-fs row in each preset that ships it gains `applyPatch: false`
 #      (the built-in tool-fs then does not register apply_patch; minimal never
 #      did because its edit is false, and chat mounts no tool-fs),
-#   2. a line-patch row mounts the replacement inside the same presets.
+#   2. a top-level `insert` row mounts the replacement as a Host entry.
+#      Mounting inside a preset would make the plugin unmanaged for HMR
+#      (preset children are inert expressions, not Loader entries), so code
+#      changes would need an app restart; a Host row is a managed Loader
+#      entry that dsh-hmr can hot-replace. Trade-off: the tools are registered
+#      for every preset instead of only the three that ship tool-fs.
 #
 # The three declarations below restate the shipped @deepseek-ai/dsh-web-app
 # preset rows (standard, ptc, cordis) verbatim from the running installation,
@@ -38,8 +43,6 @@
         name: '@deepseek-ai/dsh-tool-fs'
         config:
           applyPatch: false
-      - id: line-patch
-        name: '@local/dsh-line-patch'
       - id: tool-fs-search
         name: '@deepseek-ai/dsh-tool-fs-search'
         config:
@@ -174,8 +177,6 @@
         name: '@deepseek-ai/dsh-tool-fs'
         config:
           applyPatch: false
-      - id: line-patch
-        name: '@local/dsh-line-patch'
       - id: tool-fs-search
         name: '@deepseek-ai/dsh-tool-fs-search'
         config:
@@ -315,8 +316,6 @@
         name: '@deepseek-ai/dsh-tool-fs'
         config:
           applyPatch: false
-      - id: line-patch
-        name: '@local/dsh-line-patch'
       - id: tool-fs-search
         name: '@deepseek-ai/dsh-tool-fs-search'
         config:
@@ -425,3 +424,7 @@
       - id: tool-plugin-market
         name: '@deepseek-ai/dsh-plugin-market/tools'
         disabled: !!js "!ctx.get('profileContext')"
+# Host-level mount (see note above): a managed Loader entry, hot-reloadable.
+- insert:
+    - id: line-patch
+      name: '@local/dsh-line-patch'

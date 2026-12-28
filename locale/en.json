@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Line-based apply patch",
-    "description": "Replaces the built-in context-matching apply_patch with a token-efficient line-number patch tool: hunks address original lines (@@ start,end), supporting multi-file create, update, insert, range replace/delete, and Delete File, all validated in one pass before any write. Line numbers must come from a recent read; there is no rollback after the first write failure. UTF-8 only, local execution host only, no Move to, no sandbox escalation fields.",
+    "title": "Line-numbered patch (line_patch_preview / line_patch_apply)",
+    "description": "Replaces the built-in context-matching apply_patch with a token-efficient line-number patch tool pair following the retired file-patch skill's preview-then-apply discipline: hunks address original lines (@@ start,end), supporting multi-file create, update, insert, range replace/delete, and Delete File. line_patch_preview validates the whole patch, returns a per-hunk diff preview plus a 4-character id, and stores the preview (text, patch, per-file SHA-256 snapshots) under the system temp folder without writing; line_patch_apply uses the id as a credential, refuses the whole apply when any target file changed since the preview, then commits and renders a result-time diff card. Line numbers must come from a recent read; there is no rollback after the first write failure. UTF-8 only, local execution host only, no Move to, no sandbox escalation fields.",
     "detail": "docs/DETAIL.md"
   }
 }

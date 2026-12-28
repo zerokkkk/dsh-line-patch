@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "行号式 apply_patch",
-    "description": "用省 token 的行号补丁工具替换内置的上下文匹配 apply_patch：hunk 以原始行号定位（@@ start,end），支持多文件创建、更新、插入、范围替换/删除与 Delete File，写入前一次性整体校验。行号必须来自最近的 read；首次写入失败后不回滚。仅 UTF-8、仅本地执行主机、不支持 Move to、无沙箱升级字段。",
+    "title": "行号式补丁 line_patch_preview / line_patch_apply",
+    "description": "用省 token 的行号补丁工具对替换内置的上下文匹配 apply_patch，沿用已停用 file-patch skill 的先预览后应用纪律：hunk 以原始行号定位（@@ start,end），支持多文件创建、更新、插入、范围替换/删除与 Delete File。line_patch_preview 整体校验补丁、返回逐 hunk 预览与 4 字符 id，并把预览文本、补丁原文及各文件 SHA-256 快照存入系统临时文件夹（不写工作区）；line_patch_apply 以 id 为凭证，任一目标文件在预览后发生改动即整体拒绝应用，一致才提交并渲染结果时 diff 卡片。行号必须来自最近的 read；首次写入失败后不回滚。仅 UTF-8、仅本地执行主机、不支持 Move to、无沙箱升级字段。",
     "detail": "docs/DETAIL.md"
   }
 }
