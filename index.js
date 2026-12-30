@@ -435,7 +435,7 @@ const GUIDANCE = {
 /** The patch-format description shared by the preview tool's input parameter. */
 const PATCH_INPUT_DESCRIPTION = 'Patch text: start with *** Begin Patch and end with *** End Patch. '
   + 'Use *** Create File: <path> followed by + lines forming the whole new content (the target must not exist; its parent directory must exist). '
-  + 'Use *** Update File: <path> followed by one or more hunks. "@@ <start>,<end>" deletes original lines start..end (1-based, inclusive); + lines that follow replace the deleted lines. "@@ <start>" inserts the + lines before original line start. '
+  + 'Use *** Update File: <path> followed by one or more hunks. Delete/Replace: "@@ <start>,<end>" deletes original lines start..end (1-based, inclusive); + lines that follow replace the deleted lines. Insert: "@@ <start>" inserts the + lines before original line start. '
   + 'Use *** Delete File: <path> to delete a file. '
   + 'All line numbers refer to the original file as last read; multiple hunks per file are allowed and their removed ranges must not overlap. '
   + 'Relative paths resolve against the Session working directory; absolute paths are used as given. '
