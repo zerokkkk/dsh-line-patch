@@ -102,15 +102,13 @@ function parsePatch(input) {
       }
       const parts = line.slice(3).split(',')
       const start = Number(parts[0])
-      const end = parts.length > 1 ? Number(parts[1]) : 0
       if (!Number.isInteger(start) || start < 1) {
         fail(`bad hunk header: ${JSON.stringify(line)}; start must be an integer >= 1`)
       }
-      if (!Number.isInteger(end)) {
-        fail(`bad hunk header: ${JSON.stringify(line)}; end must be an integer`)
-      }
-      if (end !== 0 && end < start) {
-        fail(`bad hunk header: ${JSON.stringify(line)}; end must be >= start, or 0 for an insertion`)
+      const insertion = parts.length === 1
+      const end = insertion ? 0 : Number(parts[1])
+      if (!insertion && (!Number.isInteger(end) || end < start)) {
+        fail(`bad hunk header: ${JSON.stringify(line)}; end must be an integer >= start, or omit it for an insertion`)
       }
       hunk = { start, end, newLines: [] }
       current.hunks.push(hunk)
@@ -252,9 +250,10 @@ function truncContext(line) {
 
 /**
  * Preview one update section in the file-patch skill's Preview Format: per
- * hunk, the previous line (truncated) or <head>, the + lines (full), the -
- * lines (full), then the next line (truncated) or <tail>; hunks are separated
- * by a blank line.
+ * hunk, up to two previous lines (truncated; <head> when the file starts at
+ * the hunk), the + lines (full), the - lines (full), then up to two
+ * following lines (truncated; <tail> when the file ends at the hunk); hunks
+ * are separated by a blank line.
  * @param path - display path for the section header.
  * @param lines - original file lines.
  * @param hunks - parsed hunks.
@@ -266,14 +265,21 @@ function previewUpdate(path, lines, hunks) {
   hunks.forEach((hunk, idx) => {
     const { start, end, newLines } = hunk
     if (idx > 0) out.push('')
-    out.push(start > 1 ? truncContext(lines[start - 2]) : '<head>')
+    if (start === 1) out.push('<head>')
+    else {
+      if (start > 2) out.push(truncContext(lines[start - 3]))
+      out.push(truncContext(lines[start - 2]))
+    }
     for (const nl of newLines) out.push(`+ ${nl}`)
     if (end > 0) {
       for (let i = start; i <= end; i++) out.push(`- ${lines[i - 1]}`)
-      out.push(end < total ? truncContext(lines[end]) : '<tail>')
-    } else {
-      out.push(start <= total ? truncContext(lines[start - 1]) : '<tail>')
     }
+    // Context below the hunk: the line after a replaced range, or the line
+    // an insertion goes before.
+    const after = end > 0 ? end : start - 1
+    let shown = 0
+    for (let i = after; i < total && shown < 2; i++, shown++) out.push(truncContext(lines[i]))
+    if (shown === 0) out.push('<tail>')
   })
   return out.join('\n')
 }
@@ -429,10 +435,10 @@ const GUIDANCE = {
 /** The patch-format description shared by the preview tool's input parameter. */
 const PATCH_INPUT_DESCRIPTION = 'Patch text: start with *** Begin Patch and end with *** End Patch. '
   + 'Use *** Create File: <path> followed by + lines forming the whole new content (the target must not exist; its parent directory must exist). '
-  + 'Use *** Update File: <path> followed by one or more hunks: "@@ <start>,<end>" replaces or deletes original lines start..end (1-based, inclusive) with the + lines that follow; "@@ <start>,0" or "@@ <start>" inserts the + lines before original line start; a range with no + lines deletes it. '
+  + 'Use *** Update File: <path> followed by one or more hunks. "@@ <start>,<end>" deletes original lines start..end (1-based, inclusive); + lines that follow replace the deleted lines. "@@ <start>" inserts the + lines before original line start. '
   + 'Use *** Delete File: <path> to delete a file. '
   + 'All line numbers refer to the original file as last read; multiple hunks per file are allowed and their removed ranges must not overlap. '
-  + 'Paths are relative to the Session working directory. '
+  + 'Relative paths resolve against the Session working directory; absolute paths are used as given. '
   + 'The whole patch is validated before anything is stored; the preview is only committed to disk by a later line_patch_apply call.'
 
 /**

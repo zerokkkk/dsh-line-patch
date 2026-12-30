@@ -24,7 +24,7 @@
 
 - 行号 1-based，始终指**原文件**（即最近一次 read 看到的文件）；`start` 从 1 开始。
 - `<start>,<end>`（end >= start）：对原文件第 start 至 end 行（含）操作；后面有 `+` 行 = 替换，没有 `+` 行 = 删除。
-- `<start>,0` 或 `<start>`：纯插入，新内容插在第 start 行之前。
+- `<start>`：纯插入，新内容插在第 start 行之前。
 - `+` 行是新内容（单独的 `+` 表示空行）。
 - 一个补丁可含多个文件段、每文件多个 hunk；删除范围不得重叠；越界行号报错。
 - `*** Create File:` 的目标必须不存在（拒绝覆盖），父目录必须已存在；新文件为 UTF-8 无 BOM + LF。
@@ -33,7 +33,7 @@
 ## 工作流
 
 1. `read` 目标文件（行号来自 read 的带行号窗口）。
-2. 把一个文件的所有改动（可含多文件、创建、删除）组织进一个补丁，调用 `line_patch_preview`。整个补丁先整体校验（语法、存在性、范围、重叠），返回**逐 hunk 预览**（file-patch skill 的 Preview Format：上下文行截断 20 字符、`+`/`-` 行完整、`<head>`/`<tail>` 标记）和一个 **4 字符 id**；预览文本、补丁原文与各文件 SHA-256 快照存入系统临时文件夹 `%TEMP%\dsh-line-patch\<id>\`（`preview.txt` / `patch.txt` / `state.json`）。**此阶段不写任何工作区文件。**
+2. 把一个文件的所有改动（可含多文件、创建、删除）组织进一个补丁，调用 `line_patch_preview`。整个补丁先整体校验（语法、存在性、范围、重叠），返回**逐 hunk 预览**（file-patch skill 的 Preview Format：hunk 上下各最多 2 行上下文、截断 20 字符、`+`/`-` 行完整、`<head>`/`<tail>` 标记）和一个 **4 字符 id**；预览文本、补丁原文与各文件 SHA-256 快照存入系统临时文件夹 `%TEMP%\dsh-line-patch\<id>\`（`preview.txt` / `patch.txt` / `state.json`）。**此阶段不写任何工作区文件。**
 3. 确认预览后调用 `line_patch_apply(id)`。以 id 为凭证读回补丁，逐文件核对与预览时快照一致：不一致→整体拒绝（stale，提示重新预览），一致→按补丁顺序提交。apply 无论成败都自动删除临时凭证（execute 的 finally 统一消费；失败保留曾假定了 agent 会取回这些文件，两阶段协议下无必要），并给用户渲染一张**结果时 diff 卡片**（上下文 hunk，与内置工具视觉一致；`diff` 包不可解析时退化为整文件 diff）。
 
 ## 保证与限制
